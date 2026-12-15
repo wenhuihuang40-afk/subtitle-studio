@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="面向视频创作者与译员的 AI 字幕翻译、断句、压缩与质量检查工具。" />
+    <title>LiteSub</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="home">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="返回首页"><span><strong>LiteSub</strong><small>LITE SUBTITLE STUDIO</small></span></a>
+      <nav class="main-nav" aria-label="主导航">
+        <a class="active" href="index.html">首页</a>
+        <a href="studio.html">字幕工作台</a>
+        <a href="about.html">项目说明</a>
+        <a href="methodology.html">使用说明</a>
+      </nav>
+      <button class="settings-trigger" type="button" data-open-settings aria-haspopup="dialog">设置</button>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-media" role="img" aria-label="字幕时间轴与视频画面"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <p class="eyebrow">AI SUBTITLE WORKFLOW</p>
+          <h1>字幕更准，<br />交付更快。</h1>
+          <p class="hero-lede">从字幕文件导入、中译英到平台规范断句、自动缩译与风险复检，把重复工作交给系统，把最终判断留给你。</p>
+          <div class="hero-actions" aria-label="网站主要页面">
+            <a class="button primary" href="studio.html">进入字幕工作台 <span>→</span></a>
+            <a class="button glass" href="methodology.html">查看网站使用说明</a>
+          </div>
+          <a class="scroll-cue" href="#workflow">向下了解方案 <span>↓</span></a>
+        </div>
+        <aside class="hero-status" aria-label="项目状态">
+          <span class="status-dot"></span>
+          <div><strong>原型可用</strong><small>无需上传数据 · 浏览器本地演示</small></div>
+        </aside>
+      </section>
+
+      <section class="section workflow-section" id="workflow">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">WORKFLOW</p>
+            <h2>三步，把“压缩”变成可审核的决策</h2>
+          </div>
+          <p>系统先读取时间码与平台限制，再生成适合屏幕阅读的译文，最后逐条提示超长、断句和术语问题，方便人工确认。</p>
+        </div>
+        <div class="agent-grid">
+          <article class="agent-card">
+            <span class="agent-number">01</span>
+            <p class="agent-label">解析</p>
+            <h3>时间码与文本解析</h3>
+            <p>读取 SRV、SRT、VTT 等字幕文件，根据每条字幕时长计算字符预算与阅读速度。</p>
+            <ul class="mini-list"><li>多格式字幕导入</li><li>时长与字符上限</li><li>行宽与阅读速度</li></ul>
+          </article>
+          <article class="agent-card featured">
+            <span class="agent-number">02</span>
+            <p class="agent-label">缩译</p>
+            <h3>受控候选生成</h3>
+            <p>结合上下文完整完成中译英；译文过长时再精简措辞，并核对数字与否定等信息的完整性，保留缩译前版本供对照。</p>
+            <ul class="mini-list"><li>保真缩译 + 原文对照</li><li>长度即时校验</li><li>可回退的人工编辑</li></ul>
+          </article>
+          <article class="agent-card">
+            <span class="agent-number">03</span>
+            <p class="agent-label">审计</p>
+            <h3>字幕质量复检</h3>
+            <p>检查阅读速度、行数、断句、术语一致性和潜在漏译，并给出问题位置与修改建议。</p>
+            <ul class="mini-list"><li>风险等级</li><li>可读原因说明</li><li>译员最终确认</li></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section evidence-band">
+        <div class="evidence-copy">
+          <p class="eyebrow">LIGHTWEIGHT DESIGN</p>
+          <h2>把时间留给内容，<br />把格式检查交给系统。</h2>
+          <p>所有处理围绕真实字幕文件展开：统一术语、控制行宽、监测阅读速度，并保留逐条人工修改与复检能力。</p>
+        </div>
+        <div class="metric-board" aria-label="轻量化实验指标">
+          <div class="metric"><strong>4</strong><span>种字幕格式导入导出</span></div>
+          <div class="metric accent"><strong>3</strong><span>套平台规范 + 自定义</span></div>
+          <div class="metric"><strong>2</strong><span>行以内自动排版</span></div>
+          <div class="metric"><strong>1</strong><span>个统一复检面板</span></div>
+        </div>
+      </section>
+
+      <section class="section case-section">
+        <div class="section-heading">
+          <p class="eyebrow">QUALITY IN CONTEXT</p>
+          <h2>问题提示要说明原因，也要方便修改。</h2>
+        </div>
+        <div class="case-layout">
+          <div class="subtitle-preview">
+            <div class="video-stage">
+              <div class="stage-pattern"></div>
+              <span class="timecode">00:01:24.080</span>
+              <div class="subtitle-lines">
+                <span>这个功能可以帮助团队更快完成每天的视频字幕。</span>
+                <strong>This feature helps the team finish daily subtitles faster.</strong>
+              </div>
+            </div>
+          </div>
+          <article class="risk-card high">
+            <div class="risk-card-head"><span>阅读速度提示</span><strong>需复核</strong></div>
+            <h3>当前字幕在屏幕上的停留时间偏短</h3>
+            <p>这条译文超过当前时长建议的字符预算，观众可能来不及读完。可以压缩为 <em>This feature speeds up daily subtitling.</em>，或适当延长字幕时长。</p>
+            <div class="risk-meta"><span>位置：当前字幕条目</span><span>类型：阅读速度过快</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section final-cta">
+        <div>
+          <p class="eyebrow">TRY THE PROTOTYPE</p>
+          <h2>从一条字幕开始。</h2>
+          <p>上传字幕文件或载入示例，体验翻译、断句、字符预算、自动缩译和质量复检。</p>
+        </div>
+        <a class="button primary" href="studio.html">打开工作台 <span>→</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div><strong>LiteSub</strong></div>
+      <div class="footer-links"><a href="methodology.html">使用说明</a></div>
+      <p>字幕翻译、排版与质量复检工具 · 数据默认保存在本地浏览器</p>
+    </footer>
+
+    <div class="settings-backdrop" data-settings-backdrop></div>
+    <aside class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-hidden="true">
+      <div class="settings-head"><div><p class="eyebrow">DISPLAY</p><h2 id="settings-title">阅读设置</h2></div><button type="button" class="icon-button" data-close-settings aria-label="关闭设置">×</button></div>
+      <div class="setting-group">
+        <label for="font-size">字体大小 <output data-font-output>17px</output></label>
+        <input id="font-size" data-font-size type="range" min="14" max="22" step="1" value="17" />
+      </div>
+      <fieldset class="setting-group"><legend>网页风格</legend><div class="theme-options">
+        <button type="button" data-theme-choice="paper"><span class="swatch paper-swatch"></span>明亮模式</button>
+        <button type="button" data-theme-choice="ink"><span class="swatch ink-swatch"></span>深色模式</button>
+        <button type="button" data-theme-choice="clear"><span class="swatch clear-swatch"></span>清爽高对比</button>
+      </div></fieldset>
+      <fieldset class="setting-group"><legend>页面密度</legend><div class="segmented"><button type="button" data-density-choice="comfortable">舒展</button><button type="button" data-density-choice="compact">紧凑</button></div></fieldset>
+      <button class="button secondary full-width" type="button" data-reset-settings>恢复默认</button>
+      <p class="settings-note">设置仅保存在当前浏览器，不会上传。</p>
+    </aside>
+    <script src="app.js"></script>
+  </body>
+</html>

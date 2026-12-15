@@ -1,0 +1,709 @@
+/* ==========================================================================
+   Aegisub 风格布局覆盖层
+   在 workbench.css 之后加载，只改变外观与排布，不触碰任何功能绑定。
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --bg:#e6e9ee;
+  --panel:#f7f8fa;
+  --panel-2:#eef1f5;
+  --panel-3:#e2e6ec;
+  --line:#b9c0cb;
+  --line-soft:#d2d8e0;
+  --text:#20262e;
+  --muted:#626d7a;
+  --brand:#2c6cb5;
+  --brand-hover:#235894;
+  --error:#c0392b;
+  --warning:#a8751b;
+  --info:#2c6cb5;
+  --success:#2f7a4b;
+  --status-height:26px;
+  --wave-bg:#111a26;
+  --wave-ink:#5fd3a6;
+  --wave-ink-2:#3aa6e8;
+}
+html,body{overflow:hidden}
+
+/* ---------- 菜单栏 ---------- */
+.app-menubar{
+  height:32px;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:0 6px;
+  background:linear-gradient(#fbfcfd,#e9edf2);
+  border-bottom:1px solid #aeb6c1;
+  font-size:12px;
+}
+.app-logo{
+  width:24px;height:24px;margin-right:4px;border-radius:3px;
+  background:var(--brand);color:#fff;font-size:13px;
+}
+.home-link{
+  display:inline-flex;align-items:center;height:100%;padding:0 9px;
+  color:#245386;text-decoration:none;font-weight:600;
+}
+.home-link:hover{background:#dfe7f1}
+.menu-strip{display:flex;align-items:center;height:100%}
+.menu-trigger{
+  height:100%;min-height:0;padding:0 10px;border:0;border-radius:0;
+  background:transparent;color:var(--text);
+}
+.menu-trigger:hover,.menu-trigger.active{background:#d7e0ec}
+.project-identity{
+  flex:1;justify-content:center;font-size:11px;color:var(--muted);
+}
+.project-identity strong{font-size:12px;color:var(--text)}
+.menubar-actions{gap:4px}
+.menubar-actions .primary-action{min-width:56px;min-height:24px;padding:2px 10px}
+.menu-popover{
+  top:31px;
+  border-color:#9fa8b4;
+  background:#fbfcfd;
+  box-shadow:0 12px 32px #1c263466;
+  font-size:12px;
+}
+.menu-popover button,.menu-popover label[role=menuitem],.menu-popover a{
+  min-height:27px;padding:4px 9px;color:var(--text);
+}
+.menu-popover button:hover,.menu-popover a:hover,.menu-popover label[role=menuitem]:hover{background:#dfe7f1}
+.menu-separator{background:#cfd6de}
+.menu-caption{color:var(--muted)}
+.menu-popover label:not([role=menuitem]){display:flex;align-items:center;gap:6px;padding:3px 9px}
+.menu-popover.compact-menu{width:210px}
+
+/* ---------- 全局快捷工具栏 ---------- */
+.app-toolbar{
+  height:28px;display:flex;align-items:center;gap:3px;padding:0 6px;
+  background:linear-gradient(#f4f6f8,#e6eaef);border-bottom:1px solid #aeb6c1;
+  overflow-x:auto;white-space:nowrap;position:relative;z-index:39;
+}
+.app-toolbar button{min-height:22px;padding:1px 7px;font-size:11px;border-color:#b7c0cc;background:#fff}
+.app-toolbar button:hover{background:#dfe7f1}
+.app-toolbar .tb-primary{border-color:var(--brand);background:var(--brand);color:#fff}
+.app-toolbar .tb-primary:hover{background:var(--brand-hover)}
+.toolbar-sep{width:1px;height:16px;background:#b7c0cc;margin:0 3px;flex:none}
+
+/* ---------- 工作台骨架 ---------- */
+.workbench{height:calc(100vh - 32px - 28px - var(--status-height));background:var(--bg)}
+.editor-layout{
+  display:grid !important;
+  grid-template-columns:var(--preview-panel-width) 5px minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) minmax(190px,38%) !important;
+  grid-template-areas:
+    "preview splitter work"
+    "cues cues cues";
+  gap:0;
+  position:relative;
+  min-height:0;
+}
+/* 时间轴作为独立的贯穿行，位于工作区与字幕网格之间 */
+.workbench.show-timeline .editor-layout{
+  grid-template-rows:minmax(0,1fr) 56px minmax(160px,32%) !important;
+  grid-template-areas:
+    "preview splitter work"
+    "timeline timeline timeline"
+    "cues cues cues" !important;
+}
+/* 复检预设不改变网格，检查面板作为抽屉浮层 */
+.workbench[data-preset=review] .editor-layout,
+.workbench.show-review .editor-layout,
+.editor-layout.review-open{
+  grid-template-columns:var(--preview-panel-width) 5px minmax(0,1fr) !important;
+}
+.start-screen{background:#edf0f4}
+.start-panel{max-width:640px}
+.start-panel h1{font-size:24px;color:#1d2935}
+.start-panel p{color:var(--muted)}
+.start-actions{margin:20px 0}
+.start-mark{background:var(--brand)}
+.drop-hint{border-color:#b7c0cc;background:#f7f8fa;color:var(--muted)}
+
+/* ---------- 左侧视频 ---------- */
+.preview-panel{
+  grid-area:preview;
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--line);
+  background:var(--panel);
+  min-width:0;min-height:0;
+}
+.preview-head{
+  min-height:30px;padding:4px 9px;background:linear-gradient(#f6f8fa,#e8ecf1);
+  border-bottom:1px solid var(--line-soft);font-size:12px;
+}
+.preview-head small,.wave-head small{color:var(--muted);font-weight:400;font-size:10px;margin-left:5px;letter-spacing:.06em}
+.media-stage{
+  position:relative;
+  flex:1 1 auto;min-height:0;
+  width:100%;margin:0;
+  aspect-ratio:auto;
+  background:#0b0f14;
+  /* flex 居中：video 由脚本设为等比 px 尺寸，永远不会超出舞台被裁切 */
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.media-stage video{
+  width:100%;height:100%;object-fit:contain;display:block;
+  flex:0 0 auto;max-width:100%;max-height:100%;
+  background:#000;
+}
+.media-stage.audio{aspect-ratio:auto;min-height:0}
+.media-stage.audio video{height:1px;opacity:.25}
+.subtitle-overlay{
+  position:absolute;
+  left:var(--fit-left,8%);right:auto;
+  top:var(--fit-top,0);bottom:auto;
+  width:var(--fit-width,84%);
+  height:var(--fit-height,100%);
+  box-sizing:border-box;overflow:hidden;
+  display:grid;align-content:end;justify-items:center;
+  /* 底部安全边距：字幕始终留在画面内，不会被下方播放控制条切掉 */
+  padding:0 4% 7%;
+  pointer-events:none;
+  color:#fff;font-size:17px;font-weight:600;line-height:1.35;
+  text-shadow:0 1px 2px #000,0 0 3px #000;
+}
+.expand-media{background:#0b0f14aa;color:#fff;border-color:#ffffff44;opacity:.6}
+.expand-media:hover,.expand-media:focus-visible{opacity:1;background:#0b0f14e6}
+.media-controls{
+  display:flex;align-items:center;gap:4px;
+  flex:0 0 auto;
+  min-height:36px;padding:4px 7px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(#f4f6f8,#e9edf2);
+}
+.media-controls>#mediaClock{
+  flex:1;text-align:center;font:12px ui-monospace,Consolas,monospace;
+  color:#1f2b38;background:#fff;border:1px solid #b9c2cd;border-radius:2px;padding:3px 6px;
+}
+.play-control{background:#dfe6ef;font-weight:700}
+.media-more{background:var(--panel-2)}
+/* 放大预览：video 与字幕层被移入对话框后同样按容器等比居中，绝不裁切 */
+.media-dialog .large-media-host{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.media-dialog .large-media-host video{
+  width:auto;height:auto;max-width:100%;max-height:100%;
+  flex:0 0 auto;object-fit:contain;background:#000;
+}
+.media-dialog .large-media-host .subtitle-overlay{
+  left:var(--fit-left,8%);top:var(--fit-top,0);
+  width:var(--fit-width,84%);height:var(--fit-height,100%);
+  box-sizing:border-box;overflow:hidden;padding-bottom:7%;
+}
+.splitter{grid-area:splitter;background:#d9dee5}
+.splitter::after{background:#aeb6c1}
+.splitter:hover::after,.splitter:focus-visible::after{background:var(--brand)}
+
+/* ---------- 右上：波形 / 频谱 ---------- */
+.subtitle-workarea{
+  grid-area:work;
+  display:flex;flex-direction:column;
+  min-width:0;min-height:0;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+}
+.wave-panel{display:flex;flex-direction:column;flex:0 0 112px;min-height:108px;border-bottom:1px solid var(--line);background:var(--panel)}
+.wave-head{
+  display:flex;align-items:center;gap:8px;min-height:31px;padding:3px 8px;
+  background:linear-gradient(#f6f8fa,#e8ecf1);border-bottom:1px solid var(--line-soft);
+  font-size:12px;flex-wrap:wrap;
+}
+.wave-head>strong{white-space:nowrap}
+.wave-status{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.wave-actions{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.wave-btn{min-height:24px;padding:2px 8px;font-size:11px;border-color:#b7c0cc}
+.wave-btn.primary{border-color:var(--brand);background:var(--brand);color:#fff}
+.wave-btn.active{border-color:#7ba4d4;background:#dce9f8;color:#174f8c}
+.wave-btn.icon{width:26px;min-width:26px;padding:2px}
+.wave-ruler{
+  height:19px;flex:none;position:relative;overflow:hidden;
+  background:#dfe4ea;border-bottom:1px solid #aeb6c1;
+  font:10px ui-monospace,Consolas,monospace;color:#33404f;
+}
+.wave-ruler span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+.wave-ruler span:first-child{transform:none}
+.wave-ruler span:last-child{transform:translateX(-100%)}
+.wave-ruler span::after{content:"";position:absolute;left:50%;bottom:-3px;width:1px;height:4px;background:#8d99a7}
+.wave-canvas-wrap{position:relative;flex:1;min-height:54px;background:var(--wave-bg);overflow:hidden}
+#waveCanvas{display:block;width:100%;height:100%}
+.wave-playhead{position:absolute;top:0;bottom:0;left:0;width:1px;background:#ff5a4e;pointer-events:none;box-shadow:0 0 3px #ff5a4e}
+.wave-empty{
+  position:absolute;inset:0;display:grid;place-items:center;padding:10px;
+  color:#91a0b2;font-size:11px;text-align:center;pointer-events:none;
+}
+.wave-canvas-wrap.hide-wave .wave-empty{display:none}
+
+/* ---------- 右上：工具栏（字幕操作键替代了样式键） ---------- */
+.subtitle-toolbar{
+  min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:3px 8px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(#f4f6f8,#e9edf2);flex-wrap:wrap;
+}
+.toolbar-group,.toolbar-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.op-btn{min-height:25px;padding:2px 8px;font-size:11px;border-color:#b7c0cc;background:#fff}
+.op-btn:hover{background:#e3ebf6}
+.op-btn.subtle{color:var(--muted)}
+/* 本项目只做字幕翻译，不提供打轴：隐藏帧入点/出点操作键 */
+#setIn,#setOut{display:none}
+.toolbar-actions button{min-height:25px;font-size:11px}
+.selection-context{display:none}
+.context-toolbar,.batch-bar{min-height:30px;padding:2px 8px;background:var(--panel-2);border-bottom:1px solid var(--line-soft);font-size:11px}
+.context-toolbar button,.batch-bar button{min-height:23px;padding:2px 7px;font-size:11px}
+.context-more{display:flex;gap:4px}
+
+/* ---------- 右中：当前字幕编辑框 ---------- */
+.quick-editor{
+  flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;display:flex;flex-direction:column;
+  border-top:1px solid var(--line);background:#fff;
+}
+.quick-editor .section-head{min-height:28px;background:#f0f3f6}
+.quick-times{
+  display:grid;grid-template-columns:1fr 1fr auto 1fr 1.2fr;gap:6px;align-items:end;
+  padding:5px 8px;
+}
+.quick-times label{display:grid;gap:2px;color:var(--muted);font-size:10px}
+.quick-times input,.quick-times select{width:100%;padding:3px 5px;font:11px ui-monospace,Consolas,monospace}
+.quick-times>span{color:var(--muted);font-size:10px;padding-bottom:5px;white-space:nowrap}
+.quick-texts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px}
+.quick-texts label{display:grid;gap:3px;font-size:10px;color:var(--muted)}
+.quick-texts textarea{
+  width:100%;min-height:56px;resize:vertical;padding:5px 7px;
+  background:#fff;border:1px solid #b7c0cc;font-size:12px;line-height:1.4;
+}
+.quick-texts .en-field textarea{border-color:#8fb0d8;background:#f7fbff}
+.quick-meta{padding:4px 8px}
+/* 红框区域的 AI 风险提示：固定高度 + 可滚动 */
+.quick-risk-panel{
+  flex:0 0 auto;margin:2px 8px 6px;border:1px solid #b7c0cc;border-radius:3px;
+  background:#fbfcfe;display:flex;flex-direction:column;min-height:0;
+}
+.risk-panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:22px;padding:2px 7px;font-size:11px;
+  background:linear-gradient(#eef3f9,#e3ebf5);border-bottom:1px solid #cfd8e3;
+}
+.risk-panel-head strong{color:#1f3c5e}
+.risk-panel-head span{color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-risk{
+  flex:1 1 auto;min-height:54px;max-height:96px;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 7px;font-size:11px;line-height:1.5;
+}
+.quick-risk .risk-empty{color:var(--muted)}
+.quick-risk .risk-row{
+  display:grid;grid-template-columns:auto 1fr;gap:6px;
+  padding:4px 5px;margin-bottom:3px;border:1px solid #dde4ec;border-left-width:3px;
+  border-radius:2px;background:#fff;cursor:pointer;
+}
+.quick-risk .risk-row:hover{background:#eef4fb}
+.quick-risk .risk-row.error{border-left-color:var(--error)}
+.quick-risk .risk-row.warning{border-left-color:var(--warning)}
+.quick-risk .risk-row.info{border-left-color:var(--info)}
+.quick-risk .risk-level{font-weight:700;white-space:nowrap}
+.quick-risk .risk-row.error .risk-level{color:var(--error)}
+.quick-risk .risk-row.warning .risk-level{color:var(--warning)}
+.quick-risk .risk-row.info .risk-level{color:var(--info)}
+.quick-risk .risk-row strong{display:block;font-size:11px}
+.quick-risk .risk-row span{display:block;color:#485668;font-size:10px;line-height:1.45}
+.quick-properties{margin:0 8px 6px}
+.quick-properties textarea{background:#fff}
+
+/* ---------- 底部：字幕网格 ---------- */
+#cueList{
+  grid-area:cues;
+  min-height:0;overflow:auto;background:#fff;
+  border-top:2px solid #8fa0b4;
+}
+.cue-header,.cue-row{
+  display:grid;
+  grid-template-columns:26px 34px 88px 88px 62px minmax(180px,1fr) minmax(200px,1.1fr) 96px 104px;
+  font-size:11px;
+}
+.cue-header{
+  position:sticky;top:0;z-index:5;
+  background:linear-gradient(#e8edf3,#d7dee7);
+  color:#283442;font-weight:600;
+  border-bottom:1px solid #9fabb9;
+}
+.cue-header>span{padding:5px 6px;border-right:1px solid #c4ccd6}
+.cue-row{min-height:40px;background:#fff;border-bottom:1px solid #e1e5ea}
+.cue-row:nth-child(even){background:#f8fafc}
+.cue-row:hover{background:#eaf1fb}
+.cue-row.current{background:#dce9f8;box-shadow:inset 3px 0 var(--brand)}
+.cue-row.has-error{box-shadow:inset 2px 0 var(--error)}
+.cue-row.current.has-error{box-shadow:inset 3px 0 var(--brand)}
+.cue-row>div{padding:2px 5px;border-right:1px solid #e6e9ee}
+.cue-row input,.cue-row textarea,.cue-row select{
+  width:100%;padding:2px 4px;background:#fff;border:1px solid transparent;border-radius:2px;font-size:11px;
+}
+.cue-row input:focus,.cue-row textarea:focus,.cue-row select:focus{border-color:#8fb0d8;outline:none}
+.cue-row textarea{min-height:31px;resize:none;line-height:1.3}
+.cue-row .index,.cue-row .select-cell{display:grid;place-items:center;color:var(--muted)}
+.duration-cell{display:grid;place-items:center;color:var(--muted);font:10px ui-monospace,Consolas,monospace}
+.status-cell{gap:2px}
+.status-cell label{font-size:9px}
+.risk-pill{padding:1px 4px;border-radius:2px;background:#e8ecf1;font-size:9px}
+.detail-mode .cue-row{min-height:82px}
+.detail-mode .cue-row textarea{min-height:70px}
+.timeline-panel{grid-area:timeline;display:none;height:100%;background:var(--panel);z-index:6;min-height:0;overflow:hidden;border-top:1px solid var(--line)}
+.workbench.show-timeline .timeline-panel{display:block}
+.timeline-panel .section-head{min-height:22px;padding:2px 8px;font-size:11px;background:linear-gradient(#f6f8fa,#e8ecf1);border-bottom:1px solid var(--line-soft)}
+.timeline-track{height:30px;position:relative;overflow:hidden;background:#fbfcfd}
+.timeline-ruler{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 47px,#c8becb 48px,#c8becb 49px)}
+.timeline-blocks{position:absolute;inset:0;display:flex;align-items:center;gap:2px;padding:0 3px}
+.timeline-blocks span{height:10px;min-width:6px;border:1px solid #91839b;background:#cfc4d5;border-radius:1px;cursor:pointer}
+.timeline-playhead{position:absolute;top:0;bottom:0;left:0;width:1px;background:var(--error);pointer-events:none}
+
+/* ---------- 检查面板：右侧抽屉 ---------- */
+.review-panel{
+  position:absolute;z-index:30;top:0;right:0;bottom:0;width:var(--review-panel-width,320px);
+  display:none;flex-direction:column;
+  border-left:1px solid var(--line);background:var(--panel);
+  box-shadow:-10px 0 30px #1c26342e;
+}
+.editor-layout.review-open .review-panel,
+.workbench[data-preset=review] .review-panel,
+.workbench.show-review .review-panel{display:flex}
+.review-head{min-height:32px;background:linear-gradient(#f6f8fa,#e8ecf1)}
+.review-tabs{background:var(--panel-2)}
+.review-tabs button{font-size:11px;padding:3px 2px}
+.review-item{padding:7px 9px;font-size:11px}
+.review-item span{font-size:10px}
+.review-summary{font-size:11px}
+.review-list{background:#fff}
+.workbench[data-preset=review] .preset-translation{display:inline-flex}
+.workbench[data-preset=timing] .preset-translation{display:inline-flex}
+
+/* ---------- 状态栏 ---------- */
+.status-bar{
+  height:var(--status-height);gap:12px;padding:0 9px;
+  background:linear-gradient(#f4f6f8,#e6eaef);
+  border-top:1px solid #aeb6c1;font-size:10px;
+}
+.status-bar button{min-height:19px;padding:0 5px}
+.status-bar button:hover{background:#d8e1ec}
+.workbench:not(.show-status)+.status-bar{display:none}
+.workbench:not(.show-status){height:calc(100vh - 32px - 28px)}
+
+/* ---------- 对话框 / 提示 ---------- */
+dialog{border-color:#9fa8b4;background:#fbfcfd;color:var(--text);box-shadow:0 20px 60px #1c263455}
+dialog::backdrop{background:#24304466}
+.dialog-head{background:#f0f3f7;border-bottom-color:#cfd6de}
+dialog input,dialog textarea,dialog select{background:#fff}
+.glossary-table th{background:#e6ebf1}
+.toast{background:#223044;color:#fff;border-radius:3px}
+.back-to-top{border-color:var(--brand);background:var(--brand)}
+.ai-progress{border-color:#9fa8b4;background:#fff;box-shadow:0 16px 44px #1c26344d}
+.ai-progress-source{background:#f0f3f7}
+.ai-progress progress{background:#e6ebf1}
+.ai-progress progress::-webkit-progress-bar{background:#e6ebf1}
+
+/* ==========================================================================
+   API 设置抽屉
+   ========================================================================== */
+.api-backdrop{position:fixed;z-index:110;inset:0;background:#1a24340f}
+.api-drawer{
+  position:fixed;z-index:120;top:60px;right:0;bottom:0;width:min(380px,94vw);
+  display:flex;flex-direction:column;
+  background:#fbfcfd;border-left:1px solid #aeb6c1;
+  box-shadow:-14px 0 40px #1c26343d;
+  transform:translateX(103%);transition:transform .18s ease;
+}
+.api-drawer.open{transform:translateX(0)}
+.api-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 13px;background:linear-gradient(#f6f8fa,#e8ecf1);
+  border-bottom:1px solid var(--line);
+}
+.api-head h2{margin:2px 0 0;font-size:15px}
+.api-kicker{color:var(--muted);font-size:9px;letter-spacing:.12em}
+.api-body{overflow:auto;padding:12px 13px 18px;display:grid;gap:10px;align-content:start}
+.api-body label{display:grid;gap:4px;font-size:11px;color:#44505e}
+.api-body input,.api-body select,.api-body textarea{
+  width:100%;padding:6px 8px;background:#fff;border:1px solid #b7c0cc;border-radius:3px;
+  font-size:12px;color:var(--text);
+}
+.api-body textarea{resize:vertical;line-height:1.4}
+.api-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.api-note{
+  margin:2px 0;padding:8px 9px;border-left:2px solid #d6a84a;background:#fbf5e6;
+  color:#6b5a34;font-size:10px;line-height:1.55;
+}
+.api-note code{font:10px ui-monospace,Consolas,monospace;background:#f0e8d6;padding:0 3px}
+.api-status{min-height:14px;margin:0;font-size:11px;color:var(--muted)}
+.api-status.ok{color:var(--success)}
+.api-status.err{color:var(--error)}
+.api-actions{display:flex;gap:7px}
+.api-actions button{flex:1;font-size:11px}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1100px){
+  .wave-actions .wave-btn:not(.primary){padding-inline:5px}
+  .wave-status{max-width:100px}
+  .op-btn{padding-inline:5px}
+  .quick-times{grid-template-columns:1fr 1fr auto}
+}
+@media(max-width:760px){
+  .editor-layout{
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:minmax(180px,40%) minmax(0,1fr) minmax(180px,40%) !important;
+    grid-template-areas:"preview" "work" "cues" !important;
+  }
+  .splitter{display:none}
+  .review-panel{width:min(320px,94vw)}
+  .quick-texts{grid-template-columns:1fr}
+}
+
+/* ==========================================================================
+   全局阅读主题：跟随首页「阅读设置」(app.js / yijie-display-settings)
+   paper=明亮模式  ink=深色模式  clear=清爽高对比
+   首页改配色后，工作台的同名主题会同步生效。
+   ========================================================================== */
+html[data-theme="paper"]{
+  color-scheme:light;
+  --bg:#f3efe8;--panel:#faf7f1;--panel-2:#eee9ef;--panel-3:#ded7e3;
+  --line:#cec6d1;--line-soft:#ded7df;--text:#403a44;--muted:#776f7b;
+  --brand:#756680;--brand-hover:#5e5268;--error:#b34f58;--warning:#9a702c;
+  --info:#63758f;--success:#557866;--surface:#fffdf9;--hover:#e9e3eb;
+  --header:#e9e4e7;--header-2:#e4dee6;--accent-soft:#ddd4e1;
+  --dialog-bg:#faf7f2;--toast-bg:#4d4552;--wave-bg:#17141a;--wave-grid:rgba(255,255,255,.06);
+  --wave-ink:#8fe6c6;--wave-ink-2:#b49ad0;--wave-ink-3:#756680;
+}
+html[data-theme="ink"]{
+  color-scheme:dark;
+  --bg:#151614;--panel:#20211e;--panel-2:#2a2b27;--panel-3:#353630;
+  --line:#42443d;--line-soft:#34362f;--text:#f1eee5;--muted:#b6b4ab;
+  --brand:#e15b4d;--brand-hover:#ff7668;--error:#e15b4d;--warning:#e5bd58;
+  --info:#5ca8d6;--success:#71bda8;--surface:#262722;--hover:#34352f;
+  --header:#23241f;--header-2:#2a2b26;--accent-soft:#542c27;
+  --dialog-bg:#262722;--toast-bg:#3a3b35;--wave-bg:#0f100e;--wave-grid:rgba(255,255,255,.05);
+  --wave-ink:#71bda8;--wave-ink-2:#e15b4d;--wave-ink-3:#ff7668;
+}
+html[data-theme="clear"]{
+  color-scheme:light;
+  --bg:#f4f8f7;--panel:#ffffff;--panel-2:#eef5f3;--panel-3:#dfeae7;
+  --line:#bad2cd;--line-soft:#d6e6e2;--text:#101b19;--muted:#52615e;
+  --brand:#0f6d65;--brand-hover:#084e49;--error:#b23b3b;--warning:#b88616;
+  --info:#176b8a;--success:#0f6d65;--surface:#ffffff;--hover:#dfeae7;
+  --header:#e6f1ee;--header-2:#dfeae7;--accent-soft:#cde9e4;
+  --dialog-bg:#ffffff;--toast-bg:#0f6d65;--wave-bg:#0d2724;--wave-grid:rgba(255,255,255,.08);
+  --wave-ink:#5fd3b5;--wave-ink-2:#3aa6e8;--wave-ink-3:#0f6d65;
+}
+
+html[data-theme] input,html[data-theme] textarea,html[data-theme] select{background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme] .app-menubar{background:linear-gradient(var(--header),var(--header-2));border-bottom-color:var(--line)}
+html[data-theme] .home-link{color:var(--brand)}
+html[data-theme] .home-link:hover,
+html[data-theme] .menu-trigger:hover,
+html[data-theme] .menu-trigger.active,
+html[data-theme] .menu-popover button:hover,
+html[data-theme] .menu-popover a:hover,
+html[data-theme] .menu-popover label[role=menuitem]:hover,
+html[data-theme] .menu-popover .project-item:hover,
+html[data-theme] .app-toolbar button:hover,
+html[data-theme] .op-btn:hover,
+html[data-theme] .wave-btn:hover,
+html[data-theme] .status-bar button:hover{background:var(--hover)}
+html[data-theme] .menu-popover{border-color:var(--line);background:var(--surface);box-shadow:0 12px 32px #0003}
+html[data-theme] .menu-separator{background:var(--line)}
+html[data-theme] .menu-inline button.active,
+html[data-theme] .preset-menu button.active,
+html[data-theme] .preset-switch button.active,
+html[data-theme] .review-tabs button.active,
+html[data-theme] .project-item.active{background:var(--accent-soft);color:var(--text)}
+html[data-theme] .app-toolbar{background:linear-gradient(var(--header),var(--header-2));border-bottom-color:var(--line)}
+html[data-theme] .app-toolbar button,
+html[data-theme] .op-btn,
+html[data-theme] .wave-btn{border-color:var(--line);background:var(--surface);color:var(--text)}
+html[data-theme] .toolbar-sep,
+html[data-theme] .splitter::after{background:var(--line)}
+html[data-theme] .splitter{background:var(--panel-2)}
+html[data-theme] .start-screen{background:var(--bg)}
+html[data-theme] .start-panel h1{color:var(--text)}
+html[data-theme] .drop-hint{border-color:var(--line);background:var(--surface)}
+html[data-theme] .preview-head,
+html[data-theme] .wave-head,
+html[data-theme] .subtitle-toolbar,
+html[data-theme] .media-controls,
+html[data-theme] .status-bar,
+html[data-theme] .review-head,
+html[data-theme] .api-head,
+html[data-theme] .timeline-panel .section-head{background:linear-gradient(var(--header),var(--header-2));border-color:var(--line)}
+html[data-theme] .media-controls>#mediaClock{color:var(--text);background:var(--surface);border-color:var(--line)}
+html[data-theme] .play-control{background:var(--panel-2)}
+html[data-theme] .wave-btn.active{border-color:var(--brand);background:var(--accent-soft);color:var(--brand)}
+html[data-theme] .wave-ruler{background:var(--panel-2);border-bottom-color:var(--line);color:var(--muted)}
+html[data-theme] .wave-ruler span::after{background:var(--muted)}
+html[data-theme] .wave-playhead{background:var(--error);box-shadow:0 0 3px var(--error)}
+html[data-theme] .wave-empty{color:var(--muted)}
+html[data-theme] .quick-editor,
+html[data-theme] .review-list{background:var(--surface)}
+html[data-theme] .quick-editor .section-head,
+html[data-theme] .risk-panel-head,
+html[data-theme] .dialog-head,
+html[data-theme] .ai-progress-source{background:var(--panel-2);color:var(--text);border-bottom-color:var(--line)}
+html[data-theme] .risk-panel-head strong{color:var(--text)}
+html[data-theme] .quick-risk{background:var(--panel-2)}
+html[data-theme] .quick-texts textarea,
+html[data-theme] .quick-properties textarea,
+html[data-theme] .quick-risk .risk-row,
+html[data-theme] dialog input,
+html[data-theme] dialog textarea,
+html[data-theme] dialog select,
+html[data-theme] .api-body input,
+html[data-theme] .api-body select,
+html[data-theme] .api-body textarea{border-color:var(--line);background:var(--surface);color:var(--text)}
+html[data-theme] .quick-texts .en-field textarea{border-color:var(--brand);background:var(--panel-2)}
+html[data-theme] .quick-risk-panel{border-color:var(--line);background:var(--surface)}
+html[data-theme] .quick-risk .risk-row{border-color:var(--line-soft)}
+html[data-theme] .quick-risk .risk-row:hover{background:var(--hover)}
+html[data-theme] .quick-risk .risk-row span{color:var(--muted)}
+html[data-theme] #cueList{border-top-color:var(--line);background:var(--surface)}
+html[data-theme] .cue-header{background:var(--panel-2);color:var(--text);border-bottom-color:var(--line)}
+html[data-theme] .cue-header>span{border-right-color:var(--line-soft)}
+html[data-theme] .cue-row{background:var(--surface);border-bottom-color:var(--line-soft)}
+html[data-theme] .cue-row:nth-child(even){background:var(--panel-2)}
+html[data-theme] .cue-row:hover{background:var(--hover)}
+html[data-theme] .cue-row.current{background:var(--accent-soft)}
+html[data-theme] .cue-row>div{border-right-color:var(--line-soft)}
+html[data-theme] .cue-row input,
+html[data-theme] .cue-row textarea,
+html[data-theme] .cue-row select{background:transparent;color:var(--text)}
+html[data-theme] .cue-row input:focus,
+html[data-theme] .cue-row textarea:focus,
+html[data-theme] .cue-row select:focus{border-color:var(--brand)}
+html[data-theme] .risk-pill{background:var(--panel-2)}
+html[data-theme] .timeline-track{background:var(--surface)}
+html[data-theme] .timeline-ruler{background:repeating-linear-gradient(90deg,transparent 0 47px,var(--line) 48px,var(--line) 49px)}
+html[data-theme] .timeline-blocks span{border-color:var(--line);background:var(--panel-3)}
+html[data-theme] dialog{border-color:var(--line);background:var(--dialog-bg);color:var(--text)}
+html[data-theme] dialog::backdrop{background:#0006}
+html[data-theme] .glossary-table th{background:var(--panel-2)}
+html[data-theme] .toast{background:var(--toast-bg);color:#fff}
+html[data-theme] .ai-progress{border-color:var(--line);background:var(--surface);color:var(--text)}
+html[data-theme] .ai-progress progress,
+html[data-theme] .ai-progress progress::-webkit-progress-bar{background:var(--panel-2)}
+html[data-theme] .ai-progress-status{background:var(--panel-2);color:var(--brand)}
+html[data-theme] .ai-progress-status.complete{background:var(--accent-soft);color:var(--success)}
+html[data-theme] .ai-progress-status.failed{background:var(--panel-2);color:var(--error)}
+html[data-theme] .api-backdrop{background:#0002}
+html[data-theme] .api-drawer{border-color:var(--line);background:var(--dialog-bg)}
+html[data-theme] .api-body label{color:var(--text)}
+html[data-theme] .api-note{border-left-color:var(--warning);background:var(--panel-2);color:var(--text)}
+html[data-theme] .api-note code{background:var(--accent-soft)}
+html[data-theme] .review-item:hover{background:var(--hover)}
+html[data-theme] .danger-text{color:var(--error)}
+html[data-theme] .text-action{color:var(--brand)}
+/* 兜底：旧版全局按钮底色在不同主题下会变成白底浅字，这里统一覆盖 */
+html[data-theme] button{background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme] button:hover{background:var(--hover)}
+html[data-theme] .menu-trigger,
+html[data-theme] .menu-popover button,
+html[data-theme] .tool-icon,
+html[data-theme] .secondary-action{background:transparent}
+html[data-theme] .primary-action,
+html[data-theme] .app-toolbar .tb-primary,
+html[data-theme] .wave-btn.primary,
+html[data-theme] .back-to-top{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme] .primary-action:hover,
+html[data-theme] .app-toolbar .tb-primary:hover,
+html[data-theme] .wave-btn.primary:hover,
+html[data-theme] .back-to-top:hover{background:var(--brand-hover)}
+
+
+/* ===== Timeline: visible time ruler numbers + cue timecodes (added) ===== */
+.timeline-panel{height:150px}
+.timeline-track{height:100px;margin:5px 10px;border:1px solid var(--line)}
+.timeline-ruler{position:absolute;left:0;right:0;top:0;height:18px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;background:linear-gradient(var(--header),var(--header-2));border-bottom:1px solid var(--line);background-image:none}
+.timeline-tick{position:relative;flex:0 0 auto;color:var(--muted);font:10px/1 ui-monospace,Consolas,monospace;white-space:nowrap;transform:translateX(-50%)}
+.timeline-tick:first-child{transform:none}
+.timeline-tick:last-child{transform:translateX(-100%)}
+.timeline-tick::after{content:"";position:absolute;left:50%;bottom:-4px;width:1px;height:4px;background:var(--muted)}
+.timeline-blocks{position:absolute;left:3px;right:3px;top:26px;bottom:6px;display:block;overflow:hidden}
+.timeline-blocks span{position:absolute;top:0;height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 1px;border:1px solid #91839b;background:#cfc4d5;color:#2a2a2a;border-radius:1px;cursor:pointer;font:9px/1 ui-monospace,Consolas,monospace;white-space:nowrap}
+.timeline-blocks span:hover{background:#b9a9c4;z-index:2}
+.timeline-playhead{top:0;bottom:0;width:2px}
+html[data-theme] .timeline-ruler{background:linear-gradient(var(--header),var(--header-2));background-image:none}
+html[data-theme] .timeline-blocks span{border-color:var(--line);background:var(--panel-3);color:var(--text)}
+html[data-theme] .timeline-blocks span:hover{background:var(--brand)}
+
+
+/* ===== 字幕工具栏：窄窗口横向滚动，按钮不被裁切 (added) ===== */
+.subtitle-toolbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.toolbar-group,.toolbar-actions{flex-wrap:nowrap;flex-shrink:0}
+.subtitle-toolbar::-webkit-scrollbar{height:6px}
+.subtitle-toolbar::-webkit-scrollbar-thumb{background:#9aa7b6;border-radius:3px}
+.subtitle-toolbar::-webkit-scrollbar-track{background:transparent}
+/* ===== 当前字幕编辑区：内容过多时纵向滚动查看（含备注与其他属性） ===== */
+.quick-editor{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.quick-editor::-webkit-scrollbar{width:7px}
+.quick-editor::-webkit-scrollbar-thumb{background:#9aa7b6;border-radius:4px}
+.quick-editor::-webkit-scrollbar-track{background:transparent}
+.quick-properties>summary{cursor:pointer}
+.quick-properties[open] textarea{display:block;width:100%;min-height:64px;resize:vertical;padding:5px 7px;margin-top:5px;background:#fff;border:1px solid #b7c0cc;border-radius:3px;font-size:12px;line-height:1.4}
+
+
+/* ==========================================================================
+   时间轴精修 v2：变细不遮挡 + 精确刻度 + 悬浮时间提示 (added)
+   覆盖前面 height:150px / flex 刻度 的旧规则。
+   ========================================================================== */
+/* grid 时间轴行高从 56px 收窄到 34px，下方字幕不再被遮挡 */
+.workbench.show-timeline .editor-layout{
+  grid-template-rows:minmax(0,1fr) 40px minmax(160px,32%) !important;
+}
+.timeline-panel{height:100%;overflow:hidden}
+.timeline-panel .section-head{min-height:18px;padding:1px 8px;font-size:10px;line-height:16px}
+/* 轨道填满剩余高度（约14px），不再固定 100px */
+.timeline-track{height:22px;margin:0 8px;border:0;background:var(--panel)}
+/* 刻度尺：去掉 flex，用绝对定位让数字与 left:% 对齐；高度压到 9px */
+.timeline-ruler{
+  position:absolute;left:0;right:0;top:0;height:10px;display:block;padding:0;
+  background:transparent;border:0;background-image:none;overflow:visible;
+}
+.timeline-tick{
+  position:absolute;top:0;transform:translateX(-50%);
+  color:var(--muted);font:9px/10px ui-monospace,Consolas,monospace;white-space:nowrap;
+}
+.timeline-tick:first-child{transform:none}
+.timeline-tick:last-child{transform:translateX(-100%)}
+.timeline-tick::after{display:none}
+/* 块区压到 11px 高，块内时间码 8px */
+.timeline-blocks{position:absolute;left:0;right:0;top:10px;bottom:0;display:block;overflow:hidden}
+.timeline-blocks span{
+  position:absolute;top:0;height:12px;min-width:2px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 1px;
+  border:1px solid #91839b;background:#cfc4d5;color:#2a2a2a;border-radius:1px;cursor:pointer;
+  font:8px/12px ui-monospace,Consolas,monospace;white-space:nowrap;
+}
+.timeline-blocks span:hover{background:#b9a9c4;z-index:2}
+.timeline-playhead{top:0;bottom:0;width:2px}
+html[data-theme] .timeline-ruler{background:transparent;border:0;background-image:none}
+html[data-theme] .timeline-blocks span{border-color:var(--line);background:var(--panel-3);color:var(--text)}
+/* 悬浮游标线（时间轴 + 波形） */
+.timeline-hover-line{position:absolute;top:0;bottom:0;width:1px;background:var(--error);pointer-events:none;z-index:9;display:none}
+.wave-hover-line{position:absolute;top:0;bottom:0;width:1px;background:#ff5a4e;pointer-events:none;z-index:9;display:none;box-shadow:0 0 3px #ff5a4e}
+/* 跟随鼠标的时间提示气泡（fixed，避免被容器裁切） */
+.time-hover-tip{
+  position:fixed;z-index:9999;pointer-events:none;display:none;
+  background:#223044;color:#fff;padding:3px 7px;border-radius:3px;
+  font:11px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;
+  box-shadow:0 3px 10px #0006;border:1px solid #4a5c73;
+}
+
+
+/* ===== 工具栏精简：仅保留运行检查（保留 DOM 以维持 JS 绑定） (added) ===== */
+.toolbar-hidden{display:none !important}
+
+/* ===== 空状态：#editor 设 hidden 时必须真正隐藏，避免媒体坞残留=====
+   原因：上面的 .editor-layout{display:grid!important} 覆盖了 UA 的 [hidden]{display:none}，
+   导致未打开项目时 #editor 仍可见，出现在页面最底部那一排（视频预览/波形坞）。 */
+#editor[hidden]{display:none !important}
+
+/* ===== 检查面板关闭：复检布局预设下也要能真正收起 =====
+   原因：workbench.css 与本文件的 .workbench[data-preset=review] .review-panel{display:flex}
+   不依赖 show-review；closeReview 只移除 show-review，抽屉仍被强制显示，
+   于是右上角 × 看起来点了没反应。 */
+.workbench[data-preset="review"]:not(.show-review) .review-panel{display:none !important}

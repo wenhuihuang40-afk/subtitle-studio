@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="LiteSub · Aegisub 风格字幕翻译工作台">
+<title>字幕工作台 · LiteSub</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="aegisub.css">
+<style>.api-check{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px}.api-check input{width:auto}.api-hint{margin:6px 0 12px;font-size:12px;line-height:1.5;opacity:.75}.quick-condense-note{font-size:12px;color:var(--accent,#a72f25);margin:4px 0}</style>
+</head>
+<body data-page="studio">
+
+<!-- ===== 菜单栏：首页 / 文件 / 视频 / 音频 / 设置 / 快捷键提示 ===== -->
+<header class="app-menubar">
+  <a class="app-logo" href="index.html" aria-label="返回首页" title="首页"><span>L</span></a>
+  <nav class="menu-strip" aria-label="应用菜单">
+    <a class="home-link" href="index.html" title="返回首页">首页</a>
+    <button class="menu-trigger" data-menu="fileMenu" aria-haspopup="true" aria-expanded="false">文件(F)</button>
+    <button class="menu-trigger" data-menu="videoMenu" aria-haspopup="true" aria-expanded="false">视频(V)</button>
+    <button class="menu-trigger" data-menu="audioMenu" aria-haspopup="true" aria-expanded="false">音频(A)</button>
+    <button class="menu-trigger" data-menu="settingsMenu" aria-haspopup="true" aria-expanded="false">设置(S)</button>
+  </nav>
+  <div class="project-identity"><strong id="projectName">未打开项目</strong><span id="projectFormat">—</span><span id="saveState">未保存</span></div>
+  <div class="menubar-actions">
+    <button id="searchBtn" class="tool-icon" aria-label="搜索替换" title="搜索替换 (Ctrl+F)">⌕</button>
+    <button id="shortcutHelp" class="tool-icon" aria-label="快捷键提示" title="快捷键提示">?</button>
+    <button id="topExportBtn" class="primary-action" disabled>导出</button>
+  </div>
+</header>
+
+<!-- ===== 全局快捷工具栏：对应 Aegisub 菜单栏下方的密集工具条 ===== -->
+<div class="app-toolbar" role="toolbar" aria-label="快捷工具栏">
+  <button data-command="newProject" title="新建字幕 (Ctrl+N)">新建</button>
+  <button data-command="subtitleFile" title="打开字幕 (Ctrl+O)">打开字幕</button>
+  <button data-command="mediaFile" title="打开视频或音频">媒体</button>
+  <span class="toolbar-sep toolbar-hidden"></span>
+  <button data-command="extractAudioBtn" class="toolbar-hidden" title="从视频提取音频">提取音频</button>
+  <button data-command="waveformBtn" class="toolbar-hidden" title="显示波形">波形</button>
+  <button data-command="spectrumBtn" class="toolbar-hidden" title="显示频谱">频谱</button>
+  <span class="toolbar-sep"></span>
+  <button data-command="addBefore" class="toolbar-hidden" title="在当前字幕之前插入">此前插入</button>
+  <button data-command="addAfter" class="toolbar-hidden" title="在当前字幕之后插入">此后插入</button>
+  <button data-command="splitCue" class="toolbar-hidden" title="拆分字幕 (Ctrl+D)">拆分</button>
+  <button data-command="deleteCue" class="toolbar-hidden" title="删除当前字幕">删除</button>
+  <span class="toolbar-sep"></span>
+  <button data-command="translateBtn" class="tb-primary" title="AI翻译">AI翻译</button>
+  <button data-command="glossaryBtn" title="术语表">术语</button>
+  <button data-command="recheckBtn" title="运行检查">检查</button>
+  <span class="toolbar-sep"></span>
+  <button data-command="undoBtn" title="撤销 (Ctrl+Z)">撤销</button>
+  <button data-command="redoBtn" title="重做 (Ctrl+Shift+Z)">重做</button>
+  <button data-command="searchBtn" title="搜索替换 (Ctrl+F)">搜索</button>
+  <button data-command="shortcutHelp" title="快捷键提示">?</button>
+</div>
+
+<!-- ===== 兼容用菜单容器：保留原有 ID 供既有脚本绑定 ===== -->
+<div class="menu-popover" id="fileMenu" role="menu" hidden>
+  <button id="newProject" role="menuitem"><span>新建空白项目</span><kbd>Ctrl+N</kbd></button>
+  <label role="menuitem"><span>打开字幕文件…</span><kbd>Ctrl+O</kbd><input id="subtitleFile" type="file" accept=".srt,.vtt,.srv,.xml,.smi,.sami" hidden></label>
+  <label role="menuitem"><span>导入翻译字幕…</span><input id="translationFile" type="file" accept=".srt,.vtt,.srv,.xml,.smi,.sami" hidden></label>
+  <label role="menuitem"><span>选择视频或音频…</span><input id="mediaFile" type="file" accept="video/mp4,video/webm,audio/mpeg,audio/wav,audio/mp4,.m4a" hidden></label>
+  <div class="menu-subsection"><span class="menu-caption">最近项目</span><div id="projectList" class="recent-projects"></div></div>
+  <div class="menu-separator"></div>
+  <button id="saveProjectMenu" role="menuitem"><span>保存项目</span><kbd>Ctrl+S</kbd></button>
+  <button id="exportProjectBtn" role="menuitem">另存为项目包…</button>
+  <label role="menuitem">导入项目包…<input id="projectFile" type="file" accept=".json" hidden></label>
+  <div class="menu-separator"></div><div class="menu-caption">导出字幕格式</div>
+  <div class="menu-inline"><button data-export-format="srt">SRT</button><button data-export-format="vtt">VTT</button><button data-export-format="srv">SRV/XML</button><button data-export-format="sami">SAMI</button></div>
+  <div class="menu-caption">导出内容</div>
+  <div class="menu-inline"><button data-export-mode="translation" class="active">译文</button><button data-export-mode="source">原文</button><button data-export-mode="bilingual">双语</button></div>
+  <select id="exportMode" hidden><option value="translation">译文</option><option value="source">原文</option><option value="bilingual">双语</option></select>
+  <select id="exportFormat" hidden><option value=""></option><option value="srt">SRT</option><option value="vtt">VTT</option><option value="srv">SRV</option><option value="sami">SAMI</option></select>
+</div>
+
+<div class="menu-popover" id="videoMenu" role="menu" hidden>
+  <label role="menuitem"><span>打开视频(O)…</span><input type="file" accept="video/*,audio/*" data-media-proxy="mediaFile" hidden></label>
+  <button role="menuitem" data-command="extractAudioBtn"><span>从视频中提取音频(V)…</span></button>
+  <button role="menuitem" data-command="expandMedia"><span>放大预览</span></button>
+  <button role="menuitem" id="fitVideoBtn"><span>视频适应窗口</span></button>
+  <button role="menuitem" data-command="prevCueMedia"><span>上一条字幕</span><kbd>Alt+↑</kbd></button>
+  <button role="menuitem" data-command="nextCueMedia"><span>下一条字幕</span><kbd>Alt+↓</kbd></button>
+  <div class="menu-separator"></div>
+  <div class="menu-caption">本页面只做字幕翻译，不提供打轴功能</div>
+</div>
+
+<div class="menu-popover" id="audioMenu" role="menu" hidden>
+  <label role="menuitem"><span>打开音频文件(O)…</span><input type="file" accept="audio/*" data-media-proxy="mediaFile" hidden></label>
+  <button role="menuitem" data-command="extractAudioBtn"><span>从视频中提取音频(V)…</span></button>
+  <button role="menuitem" data-command="waveformBtn"><span>显示波形(W)</span></button>
+  <button role="menuitem" data-command="spectrumBtn"><span>显示频谱(S)</span></button>
+  <button role="menuitem" data-command="exportWavBtn"><span>导出音频 WAV…</span></button>
+  <button role="menuitem" id="closeAudioBtn"><span>关闭音频</span></button>
+  <div class="menu-separator"></div>
+  <div class="menu-caption">波形来自视频音频轨道的本地解码，不上传文件</div>
+</div>
+
+<div class="menu-popover" id="settingsMenu" role="menu" hidden>
+  <button id="openApiBtn" role="menuitem"><span>API 设置…</span></button>
+  <button role="menuitem" data-command="glossaryBtn"><span>术语表…</span></button>
+  <button role="menuitem" data-command="recheckBtn"><span>运行检查</span></button>
+  <button role="menuitem" data-command="shortcutHelp"><span>快捷键提示</span></button>
+  <a role="menuitem" href="index.html?openSettings=1"><span>阅读设置（配色 / 字体）</span></a>
+  <a role="menuitem" href="index.html"><span>首页</span></a>
+  <a role="menuitem" href="about.html"><span>项目说明</span></a>
+  <a role="menuitem" href="methodology.html"><span>使用说明</span></a>
+  <div class="menu-separator"></div>
+  <div class="menu-caption">面板显示（兼容原有布局设置）</div>
+  <label><input type="checkbox" data-view-toggle="showVideo" checked>显示视频预览</label>
+  <label><input type="checkbox" data-view-toggle="showQuickEditor" checked>显示当前字幕编辑器</label>
+  <label><input type="checkbox" data-view-toggle="showTimeline">显示时间轴</label>
+  <label><input type="checkbox" data-view-toggle="showReview">显示检查面板</label>
+  <label><input type="checkbox" data-view-toggle="showStatus" checked>显示状态栏</label>
+  <div class="menu-separator"></div>
+  <button id="resetCurrentLayout" role="menuitem"><span>恢复当前布局默认值</span></button>
+  <button id="resetAllLayouts" role="menuitem"><span>恢复全部默认布局</span></button>
+</div>
+
+<div class="menu-popover compact-menu" id="editMenu" role="menu" hidden><button id="undoMenu">撤销 <kbd>Ctrl+Z</kbd></button><button id="redoMenu">重做 <kbd>Ctrl+Shift+Z</kbd></button><button id="searchMenu">搜索替换 <kbd>Ctrl+F</kbd></button></div>
+<div class="menu-popover compact-menu" id="subtitleMenu" role="menu" hidden><button data-command="addBefore">在此前插入</button><button data-command="addAfter">在此后插入</button><button data-command="duplicateCue">复制字幕</button><button data-command="splitCue">拆分字幕</button><button data-command="mergePrev">并入上一条</button><button data-command="mergeNext">并入下一条</button><button data-command="deleteCue" class="danger-text">删除当前字幕</button></div>
+<div class="menu-popover compact-menu" id="translateMenu" role="menu" hidden><button id="translateMenuAction">AI翻译</button><button id="glossaryMenuAction">术语表</button><button id="recheckMenuAction">运行检查</button></div>
+<div class="menu-popover" id="viewMenu" role="menu" hidden><div class="menu-caption">布局预设</div><div class="preset-menu"><button data-preset="translation" class="active">翻译</button><button data-preset="review">复检</button></div><div class="menu-separator"></div><div class="menu-caption">本项目只做字幕翻译，不提供打轴布局</div></div>
+<div class="menu-popover compact-menu" id="helpMenu" role="menu" hidden><a href="about.html">项目说明</a><a href="methodology.html">使用说明</a><button id="helpShortcutMenu">快捷键</button></div>
+
+<!-- ===== 工作区 ===== -->
+<main id="workspace" class="workbench" data-preset="translation">
+  <section id="emptyState" class="start-screen">
+    <div class="start-panel">
+      <span class="start-mark">字</span>
+      <h1>开始一个翻译项目</h1>
+      <p>打开字幕文件即可开始翻译；视频与音频可稍后添加，用于生成波形辅助阅读。</p>
+      <div class="start-actions">
+        <label class="primary-action large">打开字幕文件<input id="emptySubtitleFile" type="file" accept=".srt,.vtt,.srv,.xml,.smi,.sami" hidden></label>
+        <button id="emptyNewProject" class="secondary-action large">新建空白项目</button>
+      </div>
+      <span class="drop-hint">也可以把 SRT、VTT、XML、SMI、SAMI 或项目包拖到这里</span>
+      <div id="emptyRecent" class="empty-recent"></div>
+    </div>
+  </section>
+
+  <section id="editor" class="editor-layout" hidden>
+    <!-- 左侧：视频预览（自动适应面板尺寸） -->
+    <aside id="previewPanel" class="preview-panel">
+      <div class="preview-head"><strong>视频预览 <small>VIDEO</small></strong><button id="togglePreview" class="tool-icon" aria-label="折叠视频预览" title="折叠视频预览">‹</button></div>
+      <div id="mediaStage" class="media-stage">
+        <video id="media" preload="metadata" playsinline></video>
+        <div id="mediaEmpty" class="media-empty"><strong>尚未加载媒体</strong><label class="text-action">添加视频或音频<input id="mediaFileEmpty" type="file" accept="video/*,audio/*" hidden></label><span>字幕翻译仍可正常使用</span></div>
+        <div id="subtitleOverlay" class="subtitle-overlay"></div>
+        <button id="expandMedia" class="expand-media" aria-label="放大预览" title="放大预览">⛶</button>
+      </div>
+      <div class="media-controls">
+        <button id="prevCueMedia" class="tool-icon" aria-label="上一条字幕" title="上一条字幕 (Alt+↑)">‹</button>
+        <button id="playBtn" class="play-control" aria-label="播放或暂停" title="播放/暂停 (Space)">▶</button>
+        <button id="nextCueMedia" class="tool-icon" aria-label="下一条字幕" title="下一条字幕 (Alt+↓)">›</button>
+        <button id="backBtn" class="tool-icon secondary-media" aria-label="后退一秒" title="后退1秒">↶</button>
+        <button id="forwardBtn" class="tool-icon secondary-media" aria-label="前进一秒" title="前进1秒">↷</button>
+        <span id="mediaClock">00:00:00.000</span>
+        <button id="loopCue" class="tool-icon" aria-label="循环当前字幕" title="循环当前字幕 (R)">↻</button>
+        <button id="mediaMoreBtn" class="tool-icon" aria-label="更多媒体设置" title="更多媒体设置">⋯</button>
+      </div>
+      <div id="mediaMore" class="media-more" hidden>
+        <label>速度<select id="playbackRate"><option>.5×</option><option>.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select></label>
+        <label>音量<input id="volume" type="range" min="0" max="1" step=".05" value="1"></label>
+        <label>帧率<select id="frameRate"><option>23.976</option><option>24</option><option selected>25</option><option>29.97</option><option>30</option></select></label>
+        <button id="prevFrame">上一帧</button><button id="nextFrame">下一帧</button>
+      </div>
+    </aside>
+    <div id="previewSplitter" class="splitter" role="separator" aria-label="调整视频区域宽度" aria-orientation="vertical" tabindex="0"></div>
+
+    <!-- 右侧：波形 / 字幕操作 / 当前字幕编辑 / 字幕列表 -->
+    <section class="subtitle-workarea">
+      <section id="wavePanel" class="wave-panel" aria-label="音频波形与频谱">
+        <div class="wave-head">
+          <strong>音频 <small id="waveModeLabel">波形</small></strong>
+          <span id="waveStatus" class="wave-status">未加载音频</span>
+          <div class="wave-actions">
+            <button id="extractAudioBtn" class="wave-btn primary" title="从当前视频提取音频轨道并绘制波形">从视频提取音频</button>
+            <button id="waveformBtn" class="wave-btn active" title="显示波形">波形</button>
+            <button id="spectrumBtn" class="wave-btn" title="显示频谱">频谱</button>
+            <button id="waveZoomOut" class="wave-btn icon" title="缩小">−</button>
+            <button id="waveZoomIn" class="wave-btn icon" title="放大">+</button>
+            <button id="exportWavBtn" class="wave-btn" title="把提取的音频导出为 WAV" disabled>导出 WAV</button>
+            <button id="waveClose" class="wave-btn icon" title="隐藏波形面板">×</button>
+          </div>
+        </div>
+        <div id="waveRuler" class="wave-ruler"></div>
+        <div class="wave-canvas-wrap">
+          <canvas id="waveCanvas"></canvas>
+          <div id="wavePlayhead" class="wave-playhead"></div>
+          <div id="waveEmpty" class="wave-empty">加载视频后点击「从视频提取音频」即可显示波形；也可直接打开音频文件</div>
+        </div>
+      </section>
+
+      <!-- 原样式工具键替换为项目自己的字幕操作功能键 -->
+      <div class="subtitle-toolbar">
+        <div class="toolbar-group">
+          <button id="addBefore" class="op-btn" title="在当前字幕之前插入">在此前插入</button>
+          <button id="addAfter" class="op-btn" title="在当前字幕之后插入">在此后插入</button>
+          <button id="duplicateCue" class="op-btn">复制</button>
+          <button id="splitCue" class="op-btn">拆分</button>
+          <button id="mergePrev" class="op-btn">并入上一条</button>
+          <button id="mergeNext" class="op-btn">并入下一条</button>
+          <button id="deleteCue" class="op-btn danger-text">删除</button>
+          <button id="recheckBtn" class="risk-action">运行检查</button>
+          <button id="setIn" class="op-btn subtle" title="用媒体当前帧设置入点">设入点</button>
+          <button id="setOut" class="op-btn subtle" title="用媒体当前帧设置出点">设出点</button>
+          <button id="modeBtn" class="op-btn subtle toolbar-hidden">详细模式</button>
+        </div>
+        <div class="toolbar-actions toolbar-hidden">
+          <button id="undoBtn" class="tool-icon" aria-label="撤销" title="撤销 (Ctrl+Z)">↶</button>
+          <button id="redoBtn" class="tool-icon" aria-label="重做" title="重做 (Ctrl+Shift+Z)">↷</button>
+          <button id="toolbarSearch">搜索</button>
+          <button id="translateBtn" class="primary-action">AI翻译</button>
+          <button id="glossaryBtn">术语表</button>
+          <button id="toolbarExport">导出</button>
+        </div>
+      </div>
+
+      <div id="selectionInfo" class="selection-context">当前第 1 条</div>
+      <div id="batchBar" class="batch-bar"><strong id="batchCount">已选 0 条</strong><button data-batch="confirm">批量确认</button><button data-batch="lock">锁定</button><button data-batch="unlock">解锁</button><button data-batch="status">设置状态</button><button data-batch="clear">清除译文</button><button data-batch="delete" class="danger-text">删除</button></div>
+
+      <!-- 当前字幕编辑（Aegisub 的编辑框位置） -->
+      <section id="quickEditor" class="quick-editor">
+        <div class="section-head"><strong>当前字幕 <span id="quickIndex">#1</span></strong><button id="toggleQuickEditor" class="text-action">收起</button></div>
+        <div class="quick-times"><label>入点<input id="quickStart"></label><label>出点<input id="quickEnd"></label><span id="quickDuration">0.000s</span><label>说话人<input id="quickSpeaker"></label><label>类型<select id="quickType"><option value="dialogue">对话</option><option value="narration">旁白</option><option value="onscreen">屏幕文字</option><option value="song">歌词</option><option value="sfx">音效</option></select></label></div>
+        <div class="quick-texts">
+          <label class="src-field">原文<textarea id="quickSrc" rows="3" placeholder="源字幕文本"></textarea></label>
+          <label class="en-field">译文（AI 翻译结果 / 人工校对）<textarea id="quickEn" rows="3" placeholder="译文文本"></textarea></label>
+        </div>
+        <div class="quick-meta"><span id="quickMetrics">0字符 · CPS 0</span><select id="quickStatus"><option value="untranslated">未翻译</option><option value="translated">已翻译</option><option value="reviewed">已校对</option><option value="final">已终审</option></select><label><input id="quickLocked" type="checkbox">锁定</label></div>
+        <details class="quick-properties"><summary>备注与其他属性</summary><label>备注<textarea id="quickNotes" rows="2"></textarea></label></details>
+        <details class="quick-properties" id="quickFullEnWrap" hidden><summary>缩译前完整译文（可恢复）</summary><p id="quickCondenseNote" class="quick-condense-note"></p><textarea id="quickFullEn" rows="3" readonly></textarea><button type="button" id="restoreFullEn" class="text-action">恢复完整译文</button></details>
+        <!-- 对应 Aegisub 红框区域：常驻 AI 风险提示，内容可滚动并随检查/翻译刷新 -->
+        <section class="quick-risk-panel" aria-label="AI 风险提示">
+          <div class="risk-panel-head"><strong>AI 风险提示</strong><span id="quickRiskCount">当前没有问题</span></div>
+          <div id="quickRisk" class="quick-risk" role="log" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- 底部：字幕列表（Aegisub 的网格区域） -->
+    </section>
+
+    <!-- 底部字幕列表：横跨整个工作区，对应 Aegisub 的字幕网格 -->
+    <div id="cueList" class="cue-list" role="grid" aria-label="字幕列表"></div>
+
+    <section id="timelinePanel" class="timeline-panel"><div class="section-head"><strong>时间轴</strong><span>仅用于预览</span></div><div id="timelineTrack" class="timeline-track"><div class="timeline-ruler"></div><div id="timelineBlocks" class="timeline-blocks"></div><div id="timelinePlayhead" class="timeline-playhead"></div></div></section>
+
+    <!-- 右侧检查抽屉：风险提示（核心功能，保留） -->
+    <aside id="reviewPanel" class="review-panel">
+      <div class="review-head"><strong>风险检查</strong><button id="closeReview" class="tool-icon" aria-label="关闭检查面板">×</button></div>
+      <div class="review-tabs"><button data-risk-tab="all" class="active">全部</button><button data-risk-tab="error">错误</button><button data-risk-tab="warning">警告</button><button data-risk-tab="untranslated">未翻译</button><button data-risk-tab="terminology">术语</button></div>
+      <select id="riskSeverity" hidden><option value="all">全部</option><option value="error">错误</option><option value="warning">警告</option><option value="info">提示</option></select>
+      <label class="hidden-control"><input id="onlyProblems" type="checkbox">只看问题</label>
+      <label class="hidden-control"><input id="onlyUntranslated" type="checkbox">只看未翻译</label>
+      <div id="stats" class="review-summary"></div>
+      <div id="reviewList" class="review-list"></div>
+    </aside>
+  </section>
+</main>
+
+<footer id="statusBar" class="status-bar"><span id="statusTime">00:00:00.000</span><span id="statusCue">字幕 — / —</span><span id="statusTranslated">已译 0</span><span id="statusUntranslated">未译 0</span><button id="statusErrors">错误 0</button><button id="statusWarnings">警告 0</button><span id="statusPreset">翻译布局</span><span id="statusSave">未保存</span></footer>
+<button id="backToTop" class="back-to-top" type="button" aria-label="回到字幕列表顶部" title="回到字幕列表顶部">↑</button>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== 侧边 API 设置抽屉：填写调用 API 所需的全部内容 ===== -->
+<div id="apiBackdrop" class="api-backdrop" hidden></div>
+<aside id="apiDrawer" class="api-drawer" role="dialog" aria-modal="false" aria-labelledby="apiTitle" aria-hidden="true">
+  <div class="api-head"><div><span class="api-kicker">TRANSLATION API</span><h2 id="apiTitle">API 设置</h2></div><button id="closeApiBtn" class="tool-icon" aria-label="关闭 API 设置">×</button></div>
+  <div class="api-body">
+    <label>接口地址 Base URL<input id="apiBase" placeholder="https://api.deepseek.com/v1" autocomplete="off"></label>
+    <label>API Key<input id="apiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+    <label>模型名称 Model<input id="apiModel" placeholder="deepseek-chat" autocomplete="off"></label>
+    <label class="api-check"><input id="apiCondense" type="checkbox" checked> 长句自动缩译（保留全部信息，缩译前译文可对照）</label>
+    <p class="api-hint">翻译完成后，若英文超出当前字幕的阅读速度或行宽预算，会自动生成更简洁版本；数字、否定、术语等信息会核对，无法保证完整时保留原译文。</p>
+    <p id="apiStatus" class="api-status" role="status"></p>
+    <div class="api-actions">
+      <button id="testApiBtn">测试连接</button>
+      <button id="saveApiBtn" class="primary-action">保存设置</button>
+    </div>
+    <div class="api-actions">
+      <button id="resetApiBtn">恢复默认</button>
+      <button id="translateFromApiBtn">保存并翻译未翻译项</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== 原有对话框：全部保留以保证功能完整 ===== -->
+<dialog id="mediaDialog" class="media-dialog"><div class="dialog-head"><h2>媒体预览</h2><button id="closeMediaDialog" class="tool-icon" aria-label="关闭放大预览">×</button></div><div id="largeMediaHost" class="large-media-host"></div><div class="large-media-controls"><button id="largePrevCue">上一条</button><button id="largePlay">播放/暂停</button><button id="largeNextCue">下一条</button><button id="largeBack">后退</button><button id="largeForward">前进</button><button id="largePrevFrame">上一帧</button><button id="largeNextFrame">下一帧</button><span id="largeClock">00:00:00.000</span><button id="largeLoop">循环</button><button id="largeFullscreen">全屏</button></div></dialog>
+<dialog id="searchDialog"><form method="dialog"><div class="dialog-head"><h2>搜索与替换</h2><button value="cancel" class="tool-icon">×</button></div><label>搜索<input id="searchQuery"></label><label>替换为<input id="replaceValue"></label><div class="check-row"><label><input id="searchSrc" type="checkbox" checked>原文</label><label><input id="searchEn" type="checkbox" checked>译文</label><label><input id="searchSpeaker" type="checkbox">说话人</label><label><input id="searchCase" type="checkbox">区分大小写</label><label><input id="searchWord" type="checkbox">全词</label><label><input id="searchRegex" type="checkbox">正则</label></div><p id="searchResult">输入关键词开始搜索</p><div class="dialog-actions"><button type="button" id="findPrev">上一处</button><button type="button" id="findNext">下一处</button><button type="button" id="replaceOne">替换当前</button><button type="button" id="replaceAll" class="primary-action">全部替换</button></div></form></dialog>
+<dialog id="helpDialog"><form method="dialog"><div class="dialog-head"><h2>快捷键提示</h2><button value="cancel" class="tool-icon">×</button></div><div class="shortcut-grid"><kbd>Space</kbd><span>播放/暂停</span><kbd>← / →</kbd><span>前后1秒</span><kbd>Alt+← / →</kbd><span>前后1帧</span><kbd>Alt+↑ / ↓</kbd><span>上一条/下一条</span><kbd>Ctrl+Z</kbd><span>撤销</span><kbd>Ctrl+F</kbd><span>搜索</span><kbd>Ctrl+D</kbd><span>拆分</span></div></form></dialog>
+<aside id="aiProgress" class="ai-progress" role="dialog" aria-label="AI翻译进度" aria-live="polite" hidden><div class="ai-progress-head"><div><span class="ai-progress-kicker">AI TRANSLATION</span><h2>字幕翻译进度</h2></div><span id="aiProgressStatus" class="ai-progress-status running">准备中</span></div><div class="ai-progress-summary"><strong id="aiProgressCurrent">正在准备翻译</strong><span id="aiProgressCount">0 / 0</span></div><progress id="aiProgressBar" value="0" max="1"></progress><p id="aiProgressSource" class="ai-progress-source">正在整理待翻译字幕…</p><p id="aiProgressError" class="ai-progress-error" hidden></p><div class="ai-progress-actions"><button id="closeAiProgress" type="button" hidden>关闭</button></div></aside>
+<dialog id="glossaryDialog" class="wide-dialog"><form method="dialog"><div class="dialog-head"><div><h2>项目术语表</h2><p>指定译法用于AI翻译和一致性检查</p></div><button value="cancel" class="tool-icon">×</button></div><div class="glossary-actions"><button type="button" id="glossaryAdd" class="primary-action">新增术语</button><label>导入CSV<input id="glossaryImport" type="file" accept=".csv" hidden></label><button type="button" id="glossaryExport">导出CSV</button><span id="glossaryCount">0个术语</span></div><div class="glossary-table-wrap"><table class="glossary-table"><thead><tr><th>中文术语</th><th>指定英文</th><th>可接受变体</th><th>禁止译法</th><th>匹配</th><th>分类/备注</th><th></th></tr></thead><tbody id="glossaryBody"></tbody></table></div><div id="glossaryEmpty" class="glossary-empty">尚未添加术语</div><div class="dialog-actions"><button value="cancel">取消</button><button type="button" id="glossarySave" class="primary-action">保存并重新质检</button></div></form></dialog>
+
+<script src="app.js"></script><script src="subtitle-engine.js"></script><script src="workbench-core.js"></script><script src="ui-dialogs.js"></script><script src="workbench-app.js"></script><script src="aegisub-tools.js"></script>
+</body>
+</html>

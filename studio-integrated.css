@@ -1,0 +1,133 @@
+:root {
+  --studio-font-size: 14px;
+  --bg: #f3efe6;
+  --card: #fffdf8;
+  --line: rgba(23, 24, 20, .16);
+  --ink: #171814;
+  --sub: #65655e;
+  --accent: #a72f25;
+  --accent-ink: #fff;
+  --red: #a72f25;
+  --red-bg: #edd0ca;
+  --yellow: #9a6811;
+  --yellow-bg: #f5e5b8;
+  --ok: #1b6658;
+  --radius: 2px;
+  --portal-bg: #f3efe6;
+  --portal-ink: #171814;
+  --portal-muted: #65655e;
+  --portal-line: rgba(23, 24, 20, .16);
+  --portal-surface: #fffdf8;
+}
+
+html { font-size: var(--font-size, 17px); }
+body { font-size: var(--studio-font-size); }
+
+.portal-bar { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 6px 20px; color: var(--portal-ink); background: var(--portal-bg); border-bottom: 1px solid var(--portal-line); }
+.portal-brand { display: inline-flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; font-family: "Songti SC", serif; font-weight: 750; }
+.portal-links { display: flex; align-items: center; gap: 1.2rem; }
+.portal-links a { color: var(--portal-muted); text-decoration: none; font-size: 12px; }
+.portal-links a:hover, .portal-links a.active { color: #a72f25; }
+.portal-settings { border: 1px solid var(--portal-line); border-radius: 0; padding: 5px 10px; color: var(--portal-ink); background: transparent; }
+
+html[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f3efe6; --card: #fffdf8; --line: rgba(23, 24, 20, .16); --ink: #171814; --sub: #65655e;
+  --accent: #a72f25; --accent-ink: #fff; --red: #a72f25; --red-bg: #edd0ca;
+  --yellow: #9a6811; --yellow-bg: #f5e5b8; --ok: #1b6658; --radius: 2px;
+}
+html[data-theme="ink"] {
+  color-scheme: dark;
+  --bg: #151614; --card: #20211e; --line: #383a35; --ink: #f1eee5; --sub: #b6b4ab;
+  --accent: #e15b4d; --accent-ink: #fff; --red: #ff7668; --red-bg: #4a2725;
+  --yellow: #e5bd58; --yellow-bg: #403821; --ok: #71bda8;
+  --portal-bg: #151614; --portal-ink: #f1eee5; --portal-muted: #b6b4ab; --portal-line: rgba(255,255,255,.14); --portal-surface: #20211e;
+}
+html[data-theme="clear"] {
+  color-scheme: light;
+  --bg: #f4f8f7; --card: #fff; --line: #cbdad6; --ink: #101b19; --sub: #52615e;
+  --accent: #0f6d65; --accent-ink: #fff; --red: #bd2d38; --red-bg: #fde4e6;
+  --yellow: #9a6811; --yellow-bg: #fff1c7; --ok: #0f6d65;
+  --portal-bg: #f4f8f7; --portal-ink: #101b19; --portal-muted: #52615e; --portal-line: rgba(16,27,25,.17); --portal-surface: #fff;
+}
+
+/* Match the homepage's editorial paper-and-cinnabar visual system. */
+.portal-bar { min-height: 64px; padding-inline: clamp(18px, 4vw, 64px); }
+.portal-brand { font-size: 16px; }
+.portal-links a { font-size: 13px; }
+.portal-settings { min-height: 38px; padding-inline: 14px; }
+.topbar { min-height: 78px; padding: 14px clamp(18px, 4vw, 64px); color: var(--ink); background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar .brand h1 { font-family: "Songti SC", "STSong", serif; font-size: 22px; }
+.topbar .brand p { color: var(--sub); }
+.topbar .logo { border-radius: 0; background: var(--accent); }
+.topbar .ghost { color: var(--ink); border-color: var(--line); border-radius: 0; }
+.topbar .ghost:hover { color: var(--accent); border-color: var(--accent); }
+button, .upload-btn, select, input[type="number"], .modal-card input, .gloss input, .cue, .toolbar, .stats-bar, .empty-tip, .sidebar, .review, .src, .en, .modal-card { border-radius: var(--radius); }
+
+/* Use the entire viewport width and height instead of a centered app column. */
+.layout { width: 100%; max-width: none; min-height: calc(100vh - 142px); grid-template-columns: 250px minmax(0, 1fr) 320px; gap: 1px; padding: 0; background: var(--line); }
+.sidebar, .review { align-self: stretch; top: 0; max-height: calc(100vh - 142px); padding: 18px; border: 0; }
+.main { min-width: 0; padding: 18px; background: var(--bg); }
+.empty-tip { min-height: calc(100vh - 178px); display: flex; flex-direction: column; justify-content: center; padding: clamp(32px, 7vw, 90px); border: 0; }
+.empty-tip h2 { font-family: "Songti SC", "STSong", serif; font-size: clamp(28px, 4vw, 54px); font-weight: 600; }
+.empty-tip p { max-width: 760px; font-size: 14px; }
+.toolbar { padding: 14px 18px; }
+.cue { padding: 14px 16px; }
+.side-head b, #projName { font-family: "Songti SC", "STSong", serif; font-size: 16px; }
+.primary { background: var(--accent); border-color: var(--accent); }
+.review-item.red { color: var(--red); }
+.review-item.yellow { color: var(--yellow); }
+
+html[data-theme="ink"] .topbar { background: var(--card); }
+html[data-theme="ink"] #projectList li:hover,
+html[data-theme="ink"] .src,
+html[data-theme="ink"] .metrics,
+html[data-theme="ink"] .log-box { background: #292a26; }
+html[data-theme="ink"] #projectList li.active { background: #4a2725; }
+html[data-theme="ink"] select,
+html[data-theme="ink"] input[type="number"],
+html[data-theme="ink"] .modal-card input,
+html[data-theme="ink"] .gloss input,
+html[data-theme="ink"] .en { background: #181916; color: var(--ink); }
+
+html[data-density="compact"] .layout { gap: 8px; padding: 8px; }
+html[data-density="compact"] .cue { padding: 7px 10px; }
+html[data-density="compact"] .cue-list { gap: 5px; }
+
+.settings-backdrop { position: fixed; inset: 0; z-index: 119; background: rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.settings-panel { position: fixed; z-index: 120; inset: 0 0 0 auto; width: min(420px, 100%); padding: 28px; color: var(--portal-ink); background: var(--portal-surface); transform: translateX(100%); transition: transform .3s ease; box-shadow: -20px 0 70px rgba(0,0,0,.2); overflow-y: auto; }
+body.settings-open { overflow: hidden; }
+body.settings-open .settings-backdrop { opacity: 1; pointer-events: auto; }
+body.settings-open .settings-panel { transform: translateX(0); }
+.settings-head { display: flex; justify-content: space-between; align-items: start; padding-bottom: 18px; border-bottom: 1px solid var(--portal-line); }
+.settings-head p { margin: 0 0 8px; color: #a72f25; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.settings-head h2 { margin: 0; font-family: "Songti SC", serif; font-size: 30px; }
+.settings-panel .icon-button { width: 40px; height: 40px; border: 1px solid var(--portal-line); border-radius: 0; color: var(--portal-ink); background: transparent; font-size: 22px; }
+.setting-group { border: 0; margin: 0; padding: 22px 0; border-bottom: 1px solid var(--portal-line); }
+.setting-group label, .setting-group legend { width: 100%; display: flex; justify-content: space-between; color: var(--portal-ink); font-size: 13px; font-weight: 750; }
+.setting-group output { color: #a72f25; }
+.settings-panel input[type="range"] { width: 100%; margin-top: 16px; accent-color: #a72f25; }
+.theme-options { display: grid; gap: 8px; margin-top: 12px; }
+.theme-options button, .segmented button { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid var(--portal-line); border-radius: 0; padding: 10px; color: var(--portal-ink); background: transparent; text-align: left; }
+.theme-options button.active, .segmented button.active { border-color: #a72f25; box-shadow: inset 3px 0 0 #a72f25; }
+.swatch { width: 32px; height: 22px; border: 1px solid rgba(0,0,0,.15); }
+.paper-swatch { background: linear-gradient(90deg, #f3efe6 0 65%, #a72f25 65%); }
+.ink-swatch { background: linear-gradient(90deg, #20211e 0 65%, #e15b4d 65%); }
+.clear-swatch { background: linear-gradient(90deg, #fff 0 65%, #0f6d65 65%); }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+.segmented button { justify-content: center; }
+.settings-panel .settings-reset { width: 100%; margin-top: 22px; border-radius: 0; padding: 11px; color: var(--portal-ink); background: transparent; border: 1px solid var(--portal-line); }
+.settings-note { color: var(--portal-muted); font-size: 11px; text-align: center; }
+
+@media (max-width: 720px) {
+  .portal-bar { align-items: flex-start; flex-direction: column; }
+  .portal-links { width: 100%; justify-content: space-between; gap: .5rem; overflow-x: auto; }
+  .brand p { display: none; }
+}
+
+@media (max-width: 1100px) {
+  .layout { display: grid; grid-template-columns: 1fr; min-height: auto; gap: 8px; padding: 8px; background: var(--bg); }
+  .sidebar, .review { max-height: none; min-height: auto; border: 1px solid var(--line); }
+  .main { padding: 0; }
+  .empty-tip { min-height: 420px; }
+}
